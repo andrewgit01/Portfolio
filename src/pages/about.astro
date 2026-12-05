@@ -1,0 +1,51 @@
+---
+import Base from "../layouts/Base.astro";
+import { about, education, skills, beyondWork } from "../data/portfolio";
+---
+<Base title="About" description={about.paragraphs[0]}>
+  <header class="page-head">
+    <div class="wrap">
+      <a class="back" href="/">Back to home</a>
+      <h1 class="page-title">About me</h1>
+      {about.paragraphs.map((t) => <p class="page-lede">{t}</p>)}
+    </div>
+  </header>
+
+  <div class="wrap">
+    <div class="meta-rule"></div>
+    <section class="block">
+      <h2>Education</h2>
+      <div>
+        {education.map((e) => (
+          <div class="entry">
+            <p class="entry__title">{e.title}</p>
+            <p class="entry__org">{e.org}</p>
+            <p class="entry__dates">{e.dates}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <section class="block">
+      <h2>Skills</h2>
+      <div>
+        {skills.map((g) => (
+          <div class="skills__group">
+            <h3>{g.group}</h3>
+            <ul class="chips">{g.items.map((i) => <li>{i}</li>)}</ul>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <section class="block">
+      <h2>Outside work</h2>
+      <p class="prose-line">{beyondWork.replace("Outside work: ", "").replace(/^./, (c) => c.toUpperCase())}</p>
+    </section>
+
+    <a class="next" href="/#contact">
+      <span>Want to talk?</span>
+      <strong>Get in touch</strong>
+    </a>
+  </div>
+</Base>

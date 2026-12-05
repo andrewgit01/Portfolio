@@ -1,0 +1,109 @@
+---
+import Base from "../layouts/Base.astro";
+import { site, statement, projects, experience, awards } from "../data/portfolio";
+import { withPlaceholders } from "../lib/text";
+const kinds: Record<string, string> = {
+  "hospital-elevators": "Simulation",
+  "quoting-game": "Machine learning",
+  "carpooling-startup": "Startup",
+};
+---
+<Base>
+  <section class="hero">
+    <div class="wrap hero__grid">
+      <div class="hero__text">
+        <h1 class="hero__title">Hi, I'm {site.name}.</h1>
+        <p class="hero__sub">{site.headline}</p>
+        <div class="hero__actions">
+          <a class="btn btn--primary" href="#contact">Get in touch</a>
+          <a class="btn btn--secondary" href="/projects/">See my projects</a>
+        </div>
+      </div>
+      <div class="hero__photo">
+        <img
+          src="/images/andrew-800.webp"
+          srcset="/images/andrew-480.webp 480w, /images/andrew-800.webp 800w"
+          sizes="(min-width: 860px) 460px, 100vw"
+          width="800" height="800"
+          alt="Andrew Haddad in a suit, with Beirut's hills behind him"
+          fetchpriority="high"
+        />
+      </div>
+    </div>
+  </section>
+
+  <section class="statement-wrap" aria-label="Summary">
+    <div class="wrap">
+      <p class="statement">{statement}</p>
+    </div>
+  </section>
+
+  <section class="section" id="work" aria-labelledby="work-title">
+    <div class="wrap">
+      <h2 class="section__title" id="work-title">Projects</h2>
+      <ul class="cards">
+        {projects.map((p) => (
+          <li>
+            <a class="card" href={`/projects/${p.slug}/`}>
+              <span class="card__kind">{kinds[p.slug] ?? "Project"}</span>
+              <h3 class="card__title" set:html={withPlaceholders(p.title)} />
+              <p class="card__text">{p.summary}</p>
+              <span class="more">Learn more</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+      <p class="section__foot"><a class="more" href="/projects/">All projects in detail</a></p>
+    </div>
+  </section>
+
+  <section class="section section--mist" id="experience" aria-labelledby="xp-title">
+    <div class="wrap">
+      <h2 class="section__title" id="xp-title">Experience</h2>
+      <ul class="rows">
+        {experience.map((r) => (
+          <li>
+            {r.sections ? (
+              <a class="row" href={`/experience/${r.slug}/`}>
+                <span class="row__main"><span class="row__role">{r.role}</span><span class="row__org">{r.org}</span></span>
+                <span class="row__dates">{r.dates}</span>
+              </a>
+            ) : (
+              <div class="row">
+                <span class="row__main"><span class="row__role">{r.role}</span><span class="row__org">{r.org}</span></span>
+                <span class="row__dates">{r.dates}</span>
+              </div>
+            )}
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section" id="competitions" aria-labelledby="cc-title">
+    <div class="wrap">
+      <h2 class="section__title" id="cc-title">Case competitions</h2>
+      <div class="awards">
+        {awards.map((a) => (
+          <div class="award">
+            <p class="award__place">{a.place}</p>
+            <p class="award__name">{a.name}</p>
+            <p class="award__year">{a.year}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section contact" id="contact" aria-labelledby="contact-title">
+    <div class="wrap">
+      <h2 class="contact__title" id="contact-title">{site.contactTitle}</h2>
+      <p class="contact__text">{site.contactText}</p>
+      <div class="contact__links">
+        <a class="btn btn--primary" href={`mailto:${site.email}`}>Email me</a>
+        <a class="btn btn--secondary" href={site.linkedin} target="_blank" rel="noopener">LinkedIn</a>
+      </div>
+      <p class="contact__email">{site.email}</p>
+    </div>
+  </section>
+</Base>

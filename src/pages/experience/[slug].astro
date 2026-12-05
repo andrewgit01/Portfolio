@@ -1,0 +1,32 @@
+---
+import Base from "../../layouts/Base.astro";
+import Sections from "../../components/Sections.astro";
+import { experience, type Role } from "../../data/portfolio";
+
+export function getStaticPaths() {
+  return experience
+    .filter((r) => r.sections)
+    .map((r) => ({ params: { slug: r.slug }, props: { role: r } }));
+}
+interface Props { role: Role }
+const { role: r } = Astro.props;
+---
+<Base title={`${r.role}, ${r.org}`} description={`${r.role} at ${r.org}`}>
+  <article>
+    <header class="page-head">
+      <div class="wrap">
+        <a class="back" href="/#experience">Back to experience</a>
+        <h1 class="page-title">{r.role}</h1>
+        <p class="page-lede">{r.org}, {r.dates}</p>
+      </div>
+    </header>
+    <div class="wrap">
+      <div class="meta-rule"></div>
+      <Sections sections={r.sections ?? []} />
+      <a class="next" href="/#contact">
+        <span>Want to know more?</span>
+        <strong>Get in touch</strong>
+      </a>
+    </div>
+  </article>
+</Base>

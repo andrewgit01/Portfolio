@@ -1,0 +1,79 @@
+---
+import "@fontsource-variable/geist";
+import "../styles/global.css";
+import { site } from "../data/portfolio";
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+const { title, description = site.description } = Astro.props;
+const pageTitle = title ? `${title} | ${site.name}` : `${site.name}, Industrial Engineering at AUB`;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const ogImage = new URL("/og.png", Astro.site);
+const path = Astro.url.pathname;
+const links = [
+  { href: "/projects/", label: "Projects", current: path.startsWith("/projects") },
+  { href: "/#experience", label: "Experience" },
+  { href: "/about/", label: "About", current: path.startsWith("/about") },
+  { href: "/#contact", label: "Contact" },
+];
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta name="theme-color" content="#ffffff" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="nav">
+      <div class="nav__inner">
+        <a class="nav__name" href="/">{site.name}</a>
+        <nav class="nav__links" aria-label="Main">
+          {links.map((l) => (
+            <a class="nav__link" href={l.href} aria-current={l.current ? "page" : undefined}>{l.label}</a>
+          ))}
+          <a class="nav__icon" href={site.linkedin} target="_blank" rel="noopener" aria-label="LinkedIn">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5ZM3 9.75h4V21H3V9.75Zm6.5 0h3.83v1.54h.06c.53-1 1.84-2.06 3.79-2.06 4.05 0 4.8 2.67 4.8 6.13V21h-4v-4.98c0-1.19-.02-2.72-1.66-2.72-1.66 0-1.92 1.3-1.92 2.63V21h-4V9.75Z"/></svg>
+          </a>
+          <details class="menu">
+            <summary>Menu</summary>
+            <div class="menu__panel">
+              {links.map((l) => <a href={l.href}>{l.label}</a>)}
+            </div>
+          </details>
+        </nav>
+      </div>
+    </header>
+    <main id="main">
+      <slot />
+    </main>
+    <footer class="footer">
+      <div class="wrap footer__inner">
+        <span>© {new Date().getFullYear()} {site.name}</span>
+        <span>{site.location}</span>
+      </div>
+    </footer>
+    <script>
+      // Close the phone menu after picking a link
+      document.querySelectorAll(".menu__panel a").forEach((a) =>
+        a.addEventListener("click", () => a.closest("details")?.removeAttribute("open"))
+      );
+    </script>
+  </body>
+</html>

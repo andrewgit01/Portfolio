@@ -1,0 +1,29 @@
+---
+import Base from "../../layouts/Base.astro";
+import { projects } from "../../data/portfolio";
+import { withPlaceholders, keep } from "../../lib/text";
+---
+<Base title="Projects" description="Simulation, machine learning and operations projects by Andrew Haddad.">
+  <header class="page-head">
+    <div class="wrap">
+      <h1 class="page-title">Projects</h1>
+      <p class="page-lede">Simulation, machine learning and operations work, from data collection to recommendation.</p>
+    </div>
+  </header>
+  <div class="wrap">
+    <ul class="plist">
+      {projects.map((p) => (
+        <li>
+          <a class="plist__item" href={`/projects/${p.slug}/`}>
+            {p.status && <span class="chapter__status">{p.status}</span>}
+            <h2 class="plist__title" set:html={withPlaceholders(p.title)} />
+            <p class="plist__meta" set:html={withPlaceholders(p.meta.filter((m) => m.label !== "Name" && keep(m.value)).slice(0, 2).map((m) => m.value).join(", "))} />
+            <p class="plist__text">{p.overview}</p>
+            <ul class="chips">{p.tools.filter(keep).map((t) => <li set:html={withPlaceholders(t)} />)}</ul>
+            <span class="more">Read the full project</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
+</Base>

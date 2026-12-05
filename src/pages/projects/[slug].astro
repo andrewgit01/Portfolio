@@ -1,0 +1,46 @@
+---
+import Base from "../../layouts/Base.astro";
+import Sections from "../../components/Sections.astro";
+import { projects, type Project } from "../../data/portfolio";
+import { withPlaceholders, keep } from "../../lib/text";
+
+export function getStaticPaths() {
+  return projects.map((p, i) => ({
+    params: { slug: p.slug },
+    props: { project: p, next: projects[(i + 1) % projects.length] },
+  }));
+}
+interface Props { project: Project; next: Project }
+const { project: p, next } = Astro.props;
+const clean = (t: string) => t.replace(/\[[^\]]+\]:?\s*/g, "");
+---
+<Base title={clean(p.title)} description={p.summary}>
+  <article>
+    <header class="page-head">
+      <div class="wrap">
+        <a class="back" href="/projects/">All projects</a><br />
+        {p.status && <span class="chapter__status">{p.status}</span>}
+        <h1 class="page-title" set:html={withPlaceholders(p.title)} />
+        <p class="page-lede">{p.summary}</p>
+      </div>
+    </header>
+
+    <div class="wrap">
+      <dl class="meta">
+        {p.meta.filter((m) => keep(m.value)).map((m) => (
+          <div><dt>{m.label}</dt><dd set:html={withPlaceholders(m.value)} /></div>
+        ))}
+      </dl>
+      <Sections sections={p.sections} />
+      {p.image && <img class="figure" src={p.image.src} alt={p.image.alt} loading="lazy" />}
+      <section class="block">
+        <h2>Tools</h2>
+        <ul class="chips">{p.tools.filter(keep).map((t) => <li set:html={withPlaceholders(t)} />)}</ul>
+      </section>
+      <a class="next" href={`/projects/${next.slug}/`}>
+        <span>Next project</span>
+        <strong set:html={withPlaceholders(next.title)} />
+      </a>
+    </div>
+  </article>
+</Base>

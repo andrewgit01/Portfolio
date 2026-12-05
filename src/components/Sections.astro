@@ -1,0 +1,45 @@
+---
+import type { Section } from "../data/portfolio";
+import { withPlaceholders, keep } from "../lib/text";
+interface Props { sections: Section[] }
+const sections = Astro.props.sections
+  .map((b) => ({ ...b, paras: b.paras.filter(keep) }))
+  .filter((b) => b.paras.length || b.figures?.length);
+const max = (bars: { value: number }[]) => Math.max(...bars.map((b) => b.value));
+---
+{sections.map((b) => (
+  <section class="block">
+    <h2>{b.title}</h2>
+    <div>
+      <div class="prose">{b.paras.map((t) => <p set:html={withPlaceholders(t)} />)}</div>
+      {b.figures?.map((f) => (
+        <figure class="figure">
+          <h3>{f.title}</h3>
+          {f.kind === "bars" && (
+            <ul class="bars">
+              {f.bars.map((bar) => (
+                <li class:list={["bar", { "bar--hi": bar.highlight }]}>
+                  <div class="bar__row"><span>{bar.label}</span><span class="bar__value">{bar.display}</span></div>
+                  <div class="bar__track" aria-hidden="true"><div class="bar__fill" style={`width:${(bar.value / max(f.bars)) * 100}%`}></div></div>
+                </li>
+              ))}
+            </ul>
+          )}
+          {f.kind === "table" && (
+            <div class="table-wrap" tabindex="0" role="region" aria-label={f.title}>
+              <table class="table">
+                <thead><tr>{f.head.map((h) => <th scope="col">{h}</th>)}</tr></thead>
+                <tbody>
+                  {f.rows.map((r) => (
+                    <tr><th scope="row">{r[0]}</th>{r.slice(1).map((c, i) => <td data-label={f.head[i + 1]}>{c}</td>)}</tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+          {f.caption && <figcaption>{f.caption}</figcaption>}
+        </figure>
+      ))}
+    </div>
+  </section>
+))}
